@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Consultancy Calculator</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: Arial, sans-serif;
+}
+body{
+  background:#f2f5f9;
+  padding:15px;
+}
+.card{
+  max-width:480px;
+  margin:auto;
+  background:#fff;
+  padding:20px;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+h1{
+  text-align:center;
+  font-size:22px;
+  margin-bottom:15px;
+}
+label{
+  font-size:14px;
+  margin-top:10px;
+  display:block;
+}
+input, select{
+  width:100%;
+  padding:12px;
+  margin-top:5px;
+  border-radius:10px;
+  border:1px solid #ccc;
+  font-size:15px;
+}
+button{
+  width:100%;
+  margin-top:15px;
+  padding:14px;
+  background:#007bff;
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  font-size:16px;
+  cursor:pointer;
+}
+button:hover{
+  background:#0056b3;
+}
+.result{
+  margin-top:20px;
+  padding:15px;
+  background:#eef7ff;
+  border-radius:12px;
+  font-size:15px;
+}
+.share-box{
+  display:none;
+  margin-top:15px;
+}
+.share-box button{
+  background:#28a745;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>Solar Load & GST Calculator</h1>
+
+  <label>Connected Load (kW)</label>
+  <input type="number" id="kw" placeholder="Eg: 3">
+
+  <label>Cost per kW (₹)</label>
+  <input type="number" id="rate" placeholder="Eg: 60000">
+
+  <label>Select Customer State</label>
+  <select id="state">
+    <option value="">-- Select State --</option>
+    <option>Jharkhand</option>
+    <option>Bihar</option>
+    <option>Uttar Pradesh</option>
+    <option>West Bengal</option>
+    <option>Delhi</option>
+    <option>Maharashtra</option>
+    <option>Others</option>
+  </select>
+
+  <button onclick="calculate()">Calculate</button>
+
+  <div class="result" id="output"></div>
+
+  <button onclick="toggleShare()">Share</button>
+
+  <div class="share-box" id="share">
+    <button onclick="saveFile()">Save to Device</button>
+    <button onclick="shareWhatsApp()">WhatsApp</button>
+    <button onclick="shareInstagram()">Instagram</button>
+    <button onclick="shareEmail()">Email</button>
+  </div>
+</div>
+
+<script>
+const SELLER_STATE = "Jharkhand";
+
+function calculate(){
+  let kw = parseFloat(document.getElementById("kw").value) || 0;
+  let rate = parseFloat(document.getElementById("rate").value) || 0;
+  let customerState = document.getElementById("state").value;
+
+  if(customerState === ""){
+    alert("Please state select karo");
+    return;
+  }
+
+  let base = kw * rate;
+  let gstRate = 12;
+  let gstType = "";
+
+  if(customerState === SELLER_STATE){
+    gstType = "CGST (6%) + SGST (6%)";
+  } else {
+    gstType = "IGST (12%)";
+  }
+
+  let gstAmount = base * gstRate / 100;
+  let total = base + gstAmount;
+
+  document.getElementById("output").innerHTML = `
+    <b>Seller State:</b> ${SELLER_STATE}<br>
+    <b>Customer State:</b> ${customerState}<br>
+    <b>GST Type:</b> ${gstType}<br><br>
+
+    <b>Base Amount:</b> ₹${base.toLocaleString()}<br>
+    <b>GST Amount:</b> ₹${gstAmount.toLocaleString()}<br>
+    <hr>
+    <b>Total Payable:</b> ₹${total.toLocaleString()}
+  `;
+}
+
+function toggleShare(){
+  let s = document.getElementById("share");
+  s.style.display = s.style.display === "block" ? "none" : "block";
+}
+
+function saveFile(){
+  let a = document.createElement("a");
+  a.href = "data:text/html," + encodeURIComponent(document.documentElement.outerHTML);
+  a.download = "solar-quotation.html";
+  a.click();
+}
+
+function shareWhatsApp(){
+  let msg = encodeURIComponent("Solar GST Quotation Tool: " + location.href);
+  window.open("https://wa.me/?text=" + msg);
+}
+
+function shareInstagram(){
+  alert("Instagram direct link share support nahi karta.");
+  window.open("https://instagram.com");
+}
+
+function shareEmail(){
+  window.location.href =
+    "mailto:?subject=Solar Quotation&body=Check this quotation tool: " + location.href;
+}
+</script>
+
+</body>
+</html>
